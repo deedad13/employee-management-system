@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Management System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 750px; margin: 40px auto; padding: 0 20px; }
+    input { padding: 8px; margin: 5px 5px 10px 0; width: 170px; }
+    button { padding: 8px 14px; cursor: pointer; background: #0066cc; color: white; border: none; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #f4f4f4; }
+    .del { background: #cc3333; }
+  </style>
+</head>
+<body>
+  <h2>Employee Management System</h2>
+
+  <form id="empForm">
+    <input type="text" id="name" placeholder="Full Name" required />
+    <input type="email" id="email" placeholder="Email ID" required />
+    <input type="text" id="department" placeholder="Department" required />
+    <input type="number" id="salary" placeholder="Salary" required />
+    <button type="submit">Add Employee</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Salary</th><th>Action</th></tr>
+    </thead>
+    <tbody id="empTable"></tbody>
+  </table>
+
+  <script>
+    async function loadEmployees() {
+      const res = await fetch('/api/employees');
+      const data = await res.json();
+      const tbody = document.getElementById('empTable');
+      tbody.innerHTML = data.map(e => `
+        <tr>
+          <td>${e.id}</td>
+          <td>${e.name}</td>
+          <td>${e.email}</td>
+          <td>${e.department}</td>
+          <td>${e.salary}</td>
+          <td><button class="del" onclick="deleteEmployee(${e.id})">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('empForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        department: document.getElementById('department').value,
+        salary: Number(document.getElementById('salary').value)
+      };
+      await fetch('/api/employees', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      e.target.reset();
+      loadEmployees();
+    });
+
+    async function deleteEmployee(id) {
+      await fetch('/api/employees/' + id, { method: 'DELETE' });
+      loadEmployees();
+    }
+
+    loadEmployees();
+  </script>
+</body>
+</html>
